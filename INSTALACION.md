@@ -25,16 +25,21 @@ C:\xampp\htdocs\chilala\
 La estructura debe quedar así:
 ```
 C:\xampp\htdocs\chilala\
-├── index.php          ← POS Principal
-├── database.sql       ← Script de base de datos
+├── index.php          ← POS Principal (mesa / para llevar)
+├── chilala_db.sql     ← Script ÚNICO de base de datos (instalación y actualización)
 ├── INICIAR_SISTEMA.bat
 ├── css\style.css
-├── includes\config.php
+├── js\chart.min.js    ← Chart.js local (100% offline)
+├── includes\
+│   ├── config.php
+│   └── sidebar.php
 ├── pages\
 │   ├── historial.php
 │   └── admin.php
 └── api\
     ├── guardar_venta.php
+    ├── estado_mesas.php
+    ├── liberar_mesa.php
     └── get_stats.php
 ```
 
@@ -48,10 +53,16 @@ Abre el **Panel de Control de XAMPP** y haz clic en **Start** para:
 2. Haz clic en **"Nueva"** (columna izquierda)
 3. Nombre: `chilala_db` → clic **Crear**
 4. Haz clic en la pestaña **SQL**
-5. Copia y pega todo el contenido del archivo `database.sql`
+5. Copia y pega todo el contenido del archivo `chilala_db.sql`
 6. Clic en **Ejecutar** (botón derecho abajo)
 
-¡Listo! La base de datos se crea con todos los platos del menú precargados.
+¡Listo! La base de datos se crea con todo el menú precargado y las **mesas 1–5** incluidas.
+
+> **¿Ya tenías el sistema instalado antes?** No vuelvas a importar `chilala_db.sql`.
+> El script es idempotente (`CREATE TABLE IF NOT EXISTS` + inserciones protegidas con
+> `WHERE NOT EXISTS`), así que **puedes ejecutarlo sin miedo**: no borra ni duplica
+> datos, solo agrega lo que faltara (tabla `mesas`, columnas nuevas de `ventas`).
+> Ya no existe un `database_update.sql` separado: todo vive en `chilala_db.sql`.
 
 ### Paso 5 — Abrir el sistema
 Ve a: **http://localhost/chilala/**
@@ -63,15 +74,19 @@ O haz doble clic en `INICIAR_SISTEMA.bat` para abrirlo automáticamente.
 ## 🖥️ USO DEL SISTEMA
 
 ### 🍽️ Nueva Venta (index.php)
-1. Haz clic en los platos que eligió el cliente
-2. Aparecen en el panel derecho con el precio sumado
-3. Si el cliente quiere ceviche de entrada → suma automáticamente +S/.3
-4. Si algo está mal → clic en ✕ rojo para eliminar ese producto
-5. Checkbox "🛍️ Para Llevar" → suma +S/.1 al total
-6. Clic en **✅ Confirmar Venta** → se guarda en historial
+1. Elige un modo en el menú lateral: **Venta en Mesa** o **Venta para Llevar**
+2. **En mesa:** clic en el círculo de la mesa → se resalta en verde
+3. Haz clic en los platos del menú (acordeón, una categoría expandida a la vez)
+4. Aparecen en el panel derecho con el precio sumado en tiempo real
+5. Si el cliente quiere ceviche de entrada → suma automáticamente +S/.3
+6. En modo **para llevar**, el cargo de +S/.1 está marcado por defecto
+7. Si algo está mal → clic en ✕ rojo para eliminar ese producto
+8. **Mesa:** "Guardar Pedido" deja la mesa en OCUPADO; cuando el cliente paga
+   entras a la mesa y clic en **Pagar Pedido** para cobrar y liberarla
+9. **Para llevar:** "Guardar Pedido" registra la venta directo en el historial
 
 ### 📊 Historial (pages/historial.php)
-- Ver todas las ventas registradas con fecha y detalle
+- Ver todas las ventas pagadas (mesa y para llevar) con fecha y detalle
 - Gráficos de ganancias: Hoy / Semana / Mes / Año
 - Estadísticas en tiempo real (ganancia hoy, semana, mes)
 
@@ -108,10 +123,4 @@ Para distribuir el sistema sin que el usuario necesite configurar nada:
 | Puerto 80 ocupado | En XAMPP Config → cambiar Apache a puerto 8080 |
 | Puerto 3306 ocupado | En XAMPP Config → cambiar MySQL a 3307 y actualizar `config.php` |
 | Página en blanco | Verificar que Apache esté corriendo en XAMPP |
-| Error de BD | Verificar que MySQL esté corriendo y que importaste `database.sql` |
-
----
-
-## 📞 SOPORTE
-Creado con ❤️ para La Chilala Cevichería.
-Sistema desarrollado en PHP + MySQL + XAMPP.
+| Error de BD | Verificar que MySQL esté corriendo y que importaste `chilala_db.sql` |
